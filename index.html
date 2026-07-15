@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUBIG 1on1 관리 시스템 · 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E293B; --navy2:#1E3A8A; --ink:#334155; --sub:#64748B;
+    --line:#E2E8F0; --bg:#F6F7F9; --card:#FFFFFF; --soft:#F1F5F9;
+    --violet:#6D5EF5; --violet-soft:#EEECFE;
+    --green:#16A34A; --green-soft:#F0FDF4; --green-line:#BBF7D0;
+    --red:#DC2626; --red-soft:#FEF2F2; --red-line:#FECACA;
+    --amber:#D97706; --amber-soft:#FFFBEB; --amber-line:#FDE68A;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);
+    --radius:9px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:14px; line-height:1.5; letter-spacing:-.01em;
+    padding-bottom:60px;
+  }
+
+  /* header */
+  header{background:var(--navy);color:#fff;border-bottom:3px solid var(--violet)}
+  .head-in{max-width:1200px;margin:0 auto;padding:18px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:30px;height:30px;flex:none;border-radius:7px;background:linear-gradient(135deg,var(--violet),#4F46E5);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.2}
+  .brand .wordmark{font-size:11px;font-weight:800;letter-spacing:.32em;color:#C7D2FE;margin-bottom:3px}
+  .brand .sysname{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .brand p{font-size:11px;color:#B6C2D9;font-weight:500;margin-top:2px}
+  .demo-badge{font-size:11px;font-weight:700;color:#C7D2FE;border:1px solid #3B4C6B;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.04);white-space:nowrap}
+  .demo-badge b{color:#fff}
+  .tabs{max-width:1200px;margin:0 auto;padding:14px 24px 0;display:flex;gap:6px}
+  .tab{padding:11px 20px;border:none;background:transparent;color:#93A3BD;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border-radius:9px 9px 0 0;transition:.15s;letter-spacing:-.01em;text-align:left}
+  .tab:hover{color:#fff}
+  .tab.active{background:var(--bg);color:var(--navy2)}
+  .tab .who{display:block;font-size:10px;font-weight:600;color:#7C8AA6;margin-top:2px}
+  .tab.active .who{color:var(--sub)}
+
+  main{max-width:1200px;margin:0 auto;padding:26px 24px}
+  .panel{display:none}
+  .panel.active{display:block}
+
+  /* ---- leader form ---- */
+  .form-wrap{max-width:600px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .card-head{padding:15px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card-head h2{font-size:15px;font-weight:800;color:var(--navy)}
+  .card-head .meta{font-size:12px;color:var(--sub);font-weight:600}
+  .card-body{padding:20px 22px}
+
+  .field{margin-bottom:16px}
+  .flabel{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px;display:block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  select,input[type=text]{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+  select:focus,input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+
+  /* shadow coach briefing */
+  .briefing{background:var(--violet-soft);border:1px solid #D6D0FB;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:none}
+  .briefing.show{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .brief-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .brief-badge{font-size:10.5px;font-weight:800;color:#fff;background:var(--violet);padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+  .brief-name{font-size:13px;font-weight:800;color:var(--navy)}
+  .brief-row{display:flex;gap:8px;font-size:12.5px;color:var(--ink);margin-bottom:7px;line-height:1.45}
+  .brief-row .ic{flex:none;color:var(--violet);font-weight:800}
+  .brief-row b{color:var(--navy2)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .chip{font-size:11.5px;font-weight:600;color:var(--navy2);background:#fff;border:1px solid #D6D0FB;padding:5px 10px;border-radius:999px}
+  .brief-note{font-size:10.5px;color:var(--sub);margin-top:9px;padding-top:9px;border-top:1px dashed #D6D0FB}
+
+  /* topic tags */
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{padding:8px 13px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer;background:#fff;transition:.12s;user-select:none}
+  .tag:hover{border-color:var(--violet)}
+  .tag.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tag.on.warn{background:var(--amber);border-color:var(--amber)}
+
+  /* condition */
+  .cond{display:flex;gap:8px}
+  .cond .face{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 0;cursor:pointer;font-size:22px;transition:.12s;background:#fff}
+  .cond .face small{display:block;font-size:10px;color:var(--sub);margin-top:2px;font-weight:600}
+  .cond .face:hover{border-color:var(--violet)}
+  .cond .face.on{border-color:var(--violet);background:var(--violet-soft)}
+
+  /* action items */
+  .ai-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+  .ai-row .task{flex:1}
+  .ai-row .who{width:110px;flex:none}
+  .ai-del{width:34px;flex:none;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--sub);cursor:pointer;font-size:16px;line-height:1;padding:9px 0}
+  .ai-del:hover{border-color:var(--red);color:var(--red)}
+  .ai-hint{font-size:11.5px;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:7px;padding:6px 10px;margin:-2px 0 8px;display:none;line-height:1.4}
+  .ai-hint.show{display:block}
+  .ai-hint b{color:#B45309}
+  .add-ai{font-size:12.5px;font-weight:700;color:var(--violet);background:none;border:1px dashed #C7C1F5;border-radius:var(--radius);padding:8px 0;width:100%;cursor:pointer;margin-top:2px}
+  .add-ai:hover{background:var(--violet-soft)}
+
+  /* HR followup toggle */
+  .toggle-wrap{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 15px}
+  .toggle-wrap .lab{font-size:13px;font-weight:700;color:var(--ink)}
+  .toggle-wrap .lab small{display:block;font-size:11px;color:var(--sub);font-weight:500;margin-top:2px}
+  .sw{width:44px;height:25px;border-radius:999px;background:#CBD5E1;position:relative;cursor:pointer;flex:none;transition:.15s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .sw.on{background:var(--violet)}
+  .sw.on::after{left:22px}
+
+  /* record check gauges */
+  .rc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-top:6px}
+  .rc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .rc-head .t{font-size:12.5px;font-weight:800;color:var(--navy)}
+  .rc-head .s{font-size:10.5px;color:var(--sub);font-weight:600}
+  .gauge{margin-bottom:11px}
+  .gauge:last-child{margin-bottom:0}
+  .gauge .gl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;margin-bottom:4px}
+  .gauge .gl .val{font-weight:700}
+  .bar{height:7px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+  .bar>span{display:block;height:100%;border-radius:999px;transition:width .3s}
+
+  .principle{font-size:11.5px;color:var(--sub);line-height:1.55;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:16px}
+  .principle b{color:var(--navy2)}
+
+  .save-btn{width:100%;margin-top:16px;padding:13px;border:none;border-radius:var(--radius);background:var(--navy);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:.15s}
+  .save-btn:hover{background:var(--navy2)}
+  .saved-toast{text-align:center;font-size:12.5px;color:var(--green);font-weight:700;margin-top:12px;display:none}
+  .saved-toast.show{display:block}
+
+  /* ---- dashboard ---- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .kl{font-size:11.5px;color:var(--sub);font-weight:700;margin-bottom:8px}
+  .kpi .kv{font-size:28px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.02em}
+  .kpi .kv small{font-size:14px;font-weight:700;color:var(--sub);margin-left:2px}
+  .kpi .kd{font-size:11px;font-weight:600;margin-top:7px}
+  .up{color:var(--green)} .down{color:var(--red)} .mut{color:var(--sub)}
+
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+  .dcard.wide{grid-column:1 / -1}
+  .dc-head{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .dc-head .dt{font-size:13.5px;font-weight:800;color:var(--navy)}
+  .dc-head .dsub{font-size:11px;color:var(--sub);font-weight:600}
+  .dc-body{padding:16px 18px}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 6px;font-size:12.5px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:700;font-size:11px}
+  tr:last-child td{border-bottom:none}
+  .tstat{font-weight:700}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .pill.g{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .pill.r{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+  .pill.a{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+  .remind{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-line);padding:2px 8px;border-radius:999px;margin-left:6px}
+
+  /* mini trend bars */
+  .trend{display:flex;align-items:flex-end;gap:10px;height:90px;padding-top:8px}
+  .trend .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+  .trend .col .b{width:100%;max-width:26px;border-radius:5px 5px 0 0;margin-top:auto}
+  .trend .col small{font-size:10px;color:var(--sub);font-weight:600}
+  .trend .col .num{font-size:10.5px;font-weight:700;color:var(--ink)}
+
+  /* topic distribution */
+  .topic{margin-bottom:12px}
+  .topic:last-child{margin-bottom:0}
+  .topic .tl{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px}
+  .topic .tl .tv{font-weight:700}
+  .topic .tl .tv .arrow{font-size:10.5px;margin-left:4px}
+
+  /* leader completion */
+  .lc-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .lc-row:last-child{margin-bottom:0}
+  .lc-row .ln{width:70px;flex:none;font-size:12.5px;font-weight:700}
+  .lc-row .lbar{flex:1;height:9px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+  .lc-row .lbar>span{display:block;height:100%;border-radius:999px}
+  .lc-row .lv{width:42px;flex:none;text-align:right;font-size:12px;font-weight:700}
+
+  /* followup queue */
+  .fq{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .fq:last-child{border-bottom:none}
+  .fq .sig{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;flex:none}
+  .fq .sig.career{background:var(--violet-soft);color:var(--navy2)}
+  .fq .sig.burn{background:var(--red-soft);color:var(--red)}
+  .fq .who{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .fq .meta{font-size:11px;color:var(--sub);margin-left:auto}
+  .fq-note{font-size:10.5px;color:var(--sub);margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);line-height:1.5}
+  .fq-note b{color:var(--navy2)}
+
+  @media(max-width:760px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .dgrid{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div class="brand-txt">
+        <span class="wordmark">CUBIG</span>
+        <span class="sysname">1on1 관리 시스템</span>
+        <p>리더 면담 기록 · HR 운영 지표 · 그림자 코치</p>
+      </div>
+    </div>
+    <div class="demo-badge">데모 · <b>실제 작동 화면</b></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('leader',this)">리더 1on1 기록 입력<span class="who">리더용 · 링크 배포</span></button>
+    <button class="tab" onclick="showTab('dash',this)">HR 대시보드<span class="who">HR 전용 · 전사 집계</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ LEADER FORM ============ -->
+  <section id="leader" class="panel active">
+    <div class="form-wrap">
+      <div class="card">
+        <div class="card-head">
+          <h2>1on1 기록 입력</h2>
+          <span class="meta">리더 B · 박지훈</span>
+        </div>
+        <div class="card-body">
+
+          <div class="grid2">
+            <div class="field">
+              <label class="flabel">팀원</label>
+              <select id="member" onchange="onMember()">
+                <option value="">— 선택 —</option>
+                <option value="park">박서진</option>
+                <option value="kim">김하윤</option>
+                <option value="lee">이준서</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="flabel">면담일</label>
+              <input type="text" value="2026-07-15" readonly>
+            </div>
+          </div>
+
+          <!-- 그림자 코치: 면담 전 브리핑 -->
+          <div class="briefing" id="briefing">
+            <div class="brief-top">
+              <span class="brief-badge">그림자 코치 · 면담 전 브리핑</span>
+              <span class="brief-name" id="briefName">박서진</span>
+            </div>
+            <div class="brief-row"><span class="ic">•</span><span>지난번 <b>미완료 액션아이템 2건</b> — “배포 스크립트 문서화”, “테스트 커버리지 확인”</span></div>
+            <div class="brief-row"><span class="ic">•</span><span>최근 3회 면담이 모두 <b>‘업무·과제’</b>에 몰림 → 이번엔 <b>커리어 주제</b>를 권장</span></div>
+            <div class="chips">
+              <span class="chip">앞으로 1년 어떤 역량을 키우고 싶으세요?</span>
+              <span class="chip">지금 역할에서 아쉬운 점이 있나요?</span>
+            </div>
+            <div class="brief-note">읽기용 참고 — 무시해도 되고, 면담을 막지 않습니다. 팀원 평가가 아니라 리더의 면담 준비를 돕습니다.</div>
+          </div>
+
+          <!-- 주제 태그 -->
+          <div class="field">
+            <label class="flabel">주제 태그 (복수 선택)</label>
+            <div class="tags">
+              <span class="tag" data-topic="career" onclick="toggleTag(this)">커리어·성장</span>
+              <span class="tag" data-topic="work" onclick="toggleTag(this)">업무·과제</span>
+              <span class="tag warn" data-topic="burn" onclick="toggleTag(this)">컨디션·소진</span>
+              <span class="tag" data-topic="team" onclick="toggleTag(this)">팀·협업</span>
+            </div>
+          </div>
+
+          <!-- 컨디션 -->
+          <div class="field">
+            <label class="flabel">컨디션 체크</label>
+            <div class="cond">
+              <div class="face" data-c="1" onclick="pickCond(this)">😔<small>매우 낮음</small></div>
+              <div class="face" data-c="2" onclick="pickCond(this)">😕<small>낮음</small></div>
+              <div class="face" data-c="3" onclick="pickCond(this)">😐<small>보통</small></div>
+              <div class="face" data-c="4" onclick="pickCond(this)">🙂<small>좋음</small></div>
+              <div class="face" data-c="5" onclick="pickCond(this)">😄<small>매우 좋음</small></div>
+            </div>
+          </div>
+
+          <!-- 액션아이템 -->
+          <div class="field">
+            <label class="flabel">액션아이템 (할 일 + 담당자)</label>
+            <div id="aiList"></div>
+            <button class="add-ai" onclick="addAI()">+ 액션아이템 추가</button>
+          </div>
+
+          <!-- HR 팔로업 -->
+          <div class="field">
+            <div class="toggle-wrap">
+              <div class="lab">HR 팔로업 필요<small>처우·이직·갈등 등 개입이 필요할 때만</small></div>
+              <div class="sw" id="fuSw" onclick="toggleFU()"></div>
+            </div>
+          </div>
+
+          <!-- 저장 전 기록 점검 -->
+          <div class="rc">
+            <div class="rc-head">
+              <span class="t">기록 점검 <span style="color:var(--violet)">· 그림자 코치</span></span>
+              <span class="s">저장 전 자동 점검 · 통과 강제 아님</span>
+            </div>
+            <div class="gauge">
+              <div class="gl"><span>액션아이템 구체성</span><span class="val" id="g1v">—</span></div>
+              <div class="bar"><span id="g1" style="width:0%;background:var(--sub)"></span></div>
+            </div>
+            <div class="gauge">
+              <div class="gl"><span>HR 팔로업 검토</span><span class="val" id="g2v">—</span></div>
+              <div class="bar"><span id="g2" style="width:0%;background:var(--sub)"></span></div>
+            </div>
+            <div class="gauge">
+              <div class="gl"><span>주제 균형</span><span class="val" id="g3v">—</span></div>
+              <div class="bar"><span id="g3" style="width:0%;background:var(--sub)"></span></div>
+            </div>
+          </div>
+
+          <div class="principle">
+            <b>기록 원칙 —</b> 대화 내용 원문은 저장하지 않습니다. 주제·컨디션·액션아이템만 남겨 “1on1이 건강하게 돌아가는지”만 보고, “무슨 얘기를 했는지”는 보지 않습니다. 감시가 아니어야 기록이 정직해집니다.
+          </div>
+
+          <button class="save-btn" onclick="saveRecord()">기록 저장</button>
+          <div class="saved-toast" id="toast">✓ 저장 완료 — 대시보드 실시율·팔로업 큐에 반영됐습니다</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="dash" class="panel">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kl">이번 달 실시율</div>
+        <div class="kv" id="kRate">78<small>%</small></div>
+        <div class="kd up">▲ 목표 80% 근접</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">액션아이템 완료율</div>
+        <div class="kv">64<small>%</small></div>
+        <div class="kd mut">리더별 편차 큼</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">장기 미실시</div>
+        <div class="kv">3<small>명</small></div>
+        <div class="kd down">최장 33일 (AI팀)</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">HR 팔로업 대기</div>
+        <div class="kv" id="kFU">5<small>건</small></div>
+        <div class="kd mut">신호만 · 내용 비공개</div>
+      </div>
+    </div>
+
+    <div class="dgrid">
+      <!-- 팀별 실시 현황 -->
+      <div class="dcard wide">
+        <div class="dc-head"><span class="dt">팀별 1on1 실시 현황</span><span class="dsub">이번 달 · 미실시 최장 기간</span></div>
+        <div class="dc-body">
+          <table>
+            <thead><tr><th>팀</th><th>리더</th><th>실시율</th><th>최장 미실시</th><th>상태</th></tr></thead>
+            <tbody>
+              <tr><td>제품팀</td><td>리더 A</td><td class="tstat">92%</td><td>6일</td><td><span class="pill g">정상</span></td></tr>
+              <tr><td>데이터팀</td><td>리더 C</td><td class="tstat">71%</td><td>18일</td><td><span class="pill a">주의</span></td></tr>
+              <tr><td>AI팀</td><td>리더 B</td><td class="tstat" style="color:var(--red)">33%</td><td style="color:var(--red);font-weight:700">33일</td><td><span class="pill r">위험</span><span class="remind">🔔 리마인드 D+5</span></td></tr>
+            </tbody>
+          </table>
+          <div class="fq-note"><b>자동 감지 —</b> 미실시가 주기(4주)를 넘기면 시간 기반 트리거로 리더에게 자동 리마인드. +7일 재알림, +14일엔 HR 참조로 에스컬레이션. 실제 운영 시 이 지점에서 메일이 발송됩니다.</div>
+        </div>
+      </div>
+
+      <!-- 컨디션 추이 -->
+      <div class="dcard">
+        <div class="dc-head"><span class="dt">전사 컨디션 추이</span><span class="dsub">최근 6주 평균</span></div>
+        <div class="dc-body">
+          <div class="trend">
+            <div class="col"><span class="num">3.9</span><div class="b" style="height:78%;background:var(--green)"></div><small>-5주</small></div>
+            <div class="col"><span class="num">3.7</span><div class="b" style="height:74%;background:var(--green)"></div><small>-4주</small></div>
+            <div class="col"><span class="num">3.5</span><div class="b" style="height:70%;background:var(--violet)"></div><small>-3주</small></div>
+            <div class="col"><span class="num">3.4</span><div class="b" style="height:68%;background:var(--violet)"></div><small>-2주</small></div>
+            <div class="col"><span class="num">3.2</span><div class="b" style="height:64%;background:var(--amber)"></div><small>-1주</small></div>
+            <div class="col"><span class="num">3.0</span><div class="b" style="height:60%;background:var(--red)"></div><small>이번주</small></div>
+          </div>
+          <div class="fq-note" style="border-top:none;padding-top:6px"><b>하락 추세 감지 —</b> 6주 연속 하락 (3.9→3.0). 번아웃 선행 신호일 수 있음.</div>
+        </div>
+      </div>
+
+      <!-- 주제 분포 -->
+      <div class="dcard">
+        <div class="dc-head"><span class="dt">면담 주제 분포</span><span class="dsub">비중 · 4주 전 대비</span></div>
+        <div class="dc-body">
+          <div class="topic">
+            <div class="tl"><span>업무·과제</span><span class="tv">48% <span class="arrow mut">–</span></span></div>
+            <div class="bar"><span style="width:48%;background:var(--navy)"></span></div>
+          </div>
+          <div class="topic">
+            <div class="tl"><span>컨디션·소진</span><span class="tv down">19% <span class="arrow">▲ +9%p</span></span></div>
+            <div class="bar"><span style="width:19%;background:var(--red)"></span></div>
+          </div>
+          <div class="topic">
+            <div class="tl"><span>커리어·성장</span><span class="tv">21% <span class="arrow mut">–2%p</span></span></div>
+            <div class="bar"><span style="width:21%;background:var(--violet)"></span></div>
+          </div>
+          <div class="topic">
+            <div class="tl"><span>팀·협업</span><span class="tv">12% <span class="arrow mut">–</span></span></div>
+            <div class="bar"><span style="width:12%;background:var(--sub)"></span></div>
+          </div>
+          <div class="fq-note" style="padding-top:12px"><b>컨디션·소진 급증 (10%→19%)</b> — 자동 해석: 번아웃 신호. 컨디션 추이 하락과 교차 확인 권장.</div>
+        </div>
+      </div>
+
+      <!-- 리더별 액션아이템 완료율 -->
+      <div class="dcard">
+        <div class="dc-head"><span class="dt">리더별 액션아이템 완료율</span><span class="dsub">약속 → 실행</span></div>
+        <div class="dc-body">
+          <div class="lc-row"><span class="ln">리더 A</span><div class="lbar"><span style="width:82%;background:var(--green)"></span></div><span class="lv" style="color:var(--green)">82%</span></div>
+          <div class="lc-row"><span class="ln">리더 C</span><div class="lbar"><span style="width:71%;background:var(--violet)"></span></div><span class="lv">71%</span></div>
+          <div class="lc-row"><span class="ln">리더 B</span><div class="lbar"><span style="width:27%;background:var(--red)"></span></div><span class="lv" style="color:var(--red)">27%</span></div>
+          <div class="fq-note" style="padding-top:12px"><b>리더 B 27%</b> — 실시율도 낮고 완료율도 낮음. “말만 하고 안 지킨다” 패턴. 리더 코칭 필요 신호.</div>
+        </div>
+      </div>
+
+      <!-- HR 팔로업 큐 -->
+      <div class="dcard">
+        <div class="dc-head"><span class="dt">HR 팔로업 큐</span><span class="dsub">신호만 · 대화 내용 없음</span></div>
+        <div class="dc-body">
+          <div class="fq"><span class="sig career">커리어·이직</span><span class="who">데이터팀 · 팀원</span><span class="meta">리더 플래그 · 3일 전</span></div>
+          <div class="fq"><span class="sig burn">컨디션·소진</span><span class="who">AI팀 · 팀원</span><span class="meta">컨디션 2회 연속 낮음</span></div>
+          <div class="fq"><span class="sig burn">컨디션·소진</span><span class="who">제품팀 · 팀원</span><span class="meta">리더 플래그 · 1주 전</span></div>
+          <div class="fq-note"><b>내용이 아니라 신호만 —</b> 무슨 얘기를 했는지는 HR도 못 봅니다. “개입이 필요한 사람이 누구인지”만 큐로 올라옵니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ---- tabs ----
+  function showTab(id,btn){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // ---- briefing (shadow coach) ----
+  function onMember(){
+    const v=document.getElementById('member').value;
+    const b=document.getElementById('briefing');
+    if(v){ document.getElementById('briefName').textContent=document.querySelector('#member option:checked').textContent; b.classList.add('show'); }
+    else b.classList.remove('show');
+    updateGauges();
+  }
+
+  // ---- topic tags ----
+  function toggleTag(el){ el.classList.toggle('on'); updateGauges(); }
+
+  // ---- condition ----
+  function pickCond(el){
+    document.querySelectorAll('.face').forEach(f=>f.classList.remove('on'));
+    el.classList.add('on');
+    const c=+el.dataset.c;
+    // 컨디션 낮음 2회 가정 → 낮음 선택 시 팔로업 넛지
+    if(c<=2 && !document.getElementById('fuSw').classList.contains('on')){
+      // 부드러운 힌트만 (강제 아님) — 게이지에 반영
+    }
+    updateGauges();
+  }
+
+  // ---- action items ----
+  const vague=['열심히','개선','노력','잘','신경','챙기','더 하','최선','알아서'];
+  const judge=['태도','불량','게으','의욕없','문제있','별로','안 좋','싫'];
+  function aiRow(){
+    const wrap=document.createElement('div');
+    wrap.innerHTML=`
+      <div class="ai-row">
+        <input class="task" type="text" placeholder="할 일 (예: API 문서 초안 작성)" oninput="checkAI(this)">
+        <input class="who" type="text" placeholder="담당자">
+        <button class="ai-del" onclick="this.closest('div').parentNode.remove();updateGauges()">×</button>
+      </div>
+      <div class="ai-hint"></div>`;
+    return wrap;
+  }
+  function addAI(){ document.getElementById('aiList').appendChild(aiRow()); updateGauges(); }
+  function checkAI(inp){
+    const hint=inp.closest('.ai-row').nextElementSibling;
+    const t=inp.value;
+    let msg='';
+    if(judge.some(w=>t.includes(w))) msg='<b>판단어가 감지됐어요.</b> “태도”처럼 판단하는 표현 대신 관찰한 사실로 적어보세요 — 나중에 근거 문서가 될 수 있어요.';
+    else if(vague.some(w=>t.includes(w))) msg='<b>표현이 모호해요.</b> 무엇을 / 언제까지 / 어떻게 확인할지 넣으면 실행·추적이 쉬워져요.';
+    if(msg){ hint.innerHTML=msg; hint.classList.add('show'); }
+    else hint.classList.remove('show');
+    updateGauges();
+  }
+
+  // ---- HR followup ----
+  function toggleFU(){ document.getElementById('fuSw').classList.toggle('on'); updateGauges(); }
+
+  // ---- record check gauges ----
+  function setGauge(id,val,pct,color){
+    document.getElementById(id).style.width=pct+'%';
+    document.getElementById(id).style.background=color;
+    document.getElementById(id+'v').textContent=val;
+  }
+  function updateGauges(){
+    // 1) 액션아이템 구체성
+    const tasks=[...document.querySelectorAll('#aiList .task')].map(i=>i.value.trim()).filter(Boolean);
+    let good=0;
+    tasks.forEach(t=>{ if(!vague.some(w=>t.includes(w)) && !judge.some(w=>t.includes(w)) && t.length>=6) good++; });
+    if(tasks.length===0) setGauge('g1','입력 전',0,'var(--sub)');
+    else { const p=Math.round(good/tasks.length*100);
+      setGauge('g1', p>=100?'구체적':(p>=50?'보통':'모호함'), p, p>=100?'var(--green)':(p>=50?'var(--amber)':'var(--red)')); }
+
+    // 2) 팔로업 검토
+    const cond=document.querySelector('.face.on');
+    const low = cond && +cond.dataset.c<=2;
+    const fu = document.getElementById('fuSw').classList.contains('on');
+    if(low && !fu) setGauge('g2','검토 권장',50,'var(--amber)');
+    else if(cond) setGauge('g2','검토됨',100,'var(--green)');
+    else setGauge('g2','입력 전',0,'var(--sub)');
+
+    // 3) 주제 균형
+    const topics=document.querySelectorAll('.tag.on').length;
+    if(topics===0) setGauge('g3','미선택',0,'var(--sub)');
+    else if(topics===1) setGauge('g3','편중 주의',45,'var(--amber)');
+    else setGauge('g3','균형',100,'var(--green)');
+  }
+
+  // ---- save ----
+  function saveRecord(){
+    const t=document.getElementById('toast');
+    t.classList.add('show');
+    // 대시보드 반영 (데모)
+    let r=+document.getElementById('kRate').textContent.replace(/\D/g,'');
+    if(r<100){ r+=1; document.getElementById('kRate').innerHTML=r+'<small>%</small>'; }
+    if(document.getElementById('fuSw').classList.contains('on')){
+      let f=+document.getElementById('kFU').textContent.replace(/\D/g,'');
+      document.getElementById('kFU').innerHTML=(f+1)+'<small>건</small>';
+    }
+    setTimeout(()=>t.classList.remove('show'),3200);
+  }
+
+  // init
+  addAI();
+</script>
+</body>
+</html>
